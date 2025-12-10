@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#1e3a8a"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/styles.v4.css"/>
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" id="favicon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+  <title>TasKCom - Gestão de Tarefas</title>
+</head>
+<body>
+ 
+  <div id="access-denied-overlay" style="display: none;">
+  <div class="access-denied-box">
+    <h2>Acesso Suspenso</h2>
+    <p>Para continuar utilizando o TaskCom, por favor, regularize sua assinatura.</p>
+    <p>Entre em contato com o suporte do sistema para mais informações.</p>
+    <button id="access-denied-logout-btn" class="cta-button" style="margin-top: 20px;">Sair</button>
+    </div>
+  </div>
+
+  <div id="app">
+    <div id="login-screen" class="screen">
+      <img src="assets/logo-taskcom.png" alt="Logo TasKCom" class="login-logo">
+      <div class="login-tagline">
+        <p>Gestão de tarefas.</p>
+        <small>Controle e ordem, esse é o foco!</small>
+      </div>
+      <input type="email" id="email" placeholder="E-mail"/>
+      <div class="password-container">
+        <input type="password" id="password" placeholder="Senha"/>
+        <span id="toggle-password" class="toggle-password-icon">🙈</span>
+      </div>
+      <button id="login-btn">Entrar</button>
+      <a href="#" id="forgot-password-link" class="forgot-password-link">Esqueci minha senha</a>
+      <button id="install-app-btn" class="btn-install" style="display: none;">Instalar App</button>
+    </div>
+    
+    <div id="set-password-screen" class="screen">
+      <h2>Bem-vindo(a) ao TasKCom!</h2>
+      <p>Crie uma senha segura para finalizar seu cadastro.</p>
+      <form id="set-password-form">
+        <input type="password" id="new-password" placeholder="Nova Senha" required>
+        <input type="password" id="confirm-password" placeholder="Confirme a Nova Senha" required>
+        <button type="submit">Salvar Senha e Entrar</button>
+      </form>
+    </div>
+
+    <div id="main-container" class="screen">
+      
+      <header class="main-header-redesigned">
+        <img src="assets/logo-taskcom.png" alt="Logo TasKCom" class="header-logo">
+        <div id="notification-bell-container" class="notification-bell">
+          <span id="notification-icon"></span>
+          <span id="notification-badge" class="notification-badge" style="display: none;"></span>
+        </div>
+      </header>
+
+      <div id="first-access-banner" style="display: none; background-color: #fff3cd; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #ffeeba;">
+        <p style="margin: 0; color: #856404;"><strong>Este é seu primeiro acesso!</strong> Para liberar todas as funcionalidades, por favor, crie sua senha pessoal.</p>
+        <button id="show-set-password-btn" style="margin-top: 1rem; background-color: #0d6efd; width: auto; padding: 0.5rem 1rem;">Definir Minha Senha</button>
+      </div>
+      <div id="ios-install-banner" class="install-banner" style="display: none;">
+        <p>Para a melhor experiência, adicione o TasKCom à sua Tela de Início! Toque no ícone de "Compartilhar" e depois em "Adicionar à Tela de Início".</p>
+        <button id="ios-install-close-btn">&times;</button>
+      </div>
+      
+      <p id="user-display-name" class="user-display"></p>
+
+      <div class="navigation-wrapper">
+        <h2 class="main-title">TAREFAS</h2>
+        <nav class="main-nav-redesigned">
+          <button id="nav-create" class="nav-btn">Criar</button>
+          <button id="nav-view" class="nav-btn active">Visualizar</button>
+          <button id="nav-dashboard" class="nav-btn">Dashboard</button>
+        </nav>
+      </div>
+
+      <main class="content-area">
+        <div id="super-admin-view" class="view">
+          <div class="view-header">
+            <h3>Painel Geral de Empresas</h3>
+            <button class="btn-back" data-view="view-tasks-view">← Voltar</button>
+          </div>
+          <div class="user-list-container"> <table class="super-admin-table">
+              <thead>
+                <tr>
+                  <th>Empresa <br>CNPJ/CPF</th>
+                  <th>Status</th>
+                  <th>Plano</th>
+                  <th>Segmento</th> 
+                  <th>Dt. Cadastro</th>
+                  <th>Admin (Email)</th>
+                  <th>Admin (Fone)</th>
+                  <th>Qtd. User</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="super-admin-table-body">
+                </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="create-task-view" class="view">
+          <h3>Criar Nova Tarefa</h3>
+          <form id="task-form">
+            <select id="template-select" name="template-select"><option value="">Ou selecione um modelo...</option></select>
+            <input type="text" id="task-title" name="task-title" placeholder="Título da Tarefa" required/>
+            <label for="task-assignee">Designar para:</label>
+            <select id="task-assignee" name="task-assignee" required></select>
+            <label for="task-type">Tipo de Tarefa:</label>
+            <select id="task-type" name="task-type" required><option value="">Selecione um Tipo...</option></select>
+            
+            <div class="searchable-select-container">
+              <input type="text" id="task-condo-search" class="search-input" placeholder="Selecione ou busque um..." data-term-placeholder="select_one">
+              <input type="hidden" id="task-condominio" name="task-condominio" required>
+              <div id="task-condo-options" class="options-container"></div>
+            </div>
+            
+            <div class="textarea-with-mic-wrapper">
+              <textarea id="task-desc" name="task-desc" placeholder="Digite a descrição..." rows="4"></textarea>
+              <button type="button" id="record-desc-btn" class="utility-btn" style="display: none;">
+                🎙️
+              </button>
+            </div>
+
+            <label for="task-due-date">Data Prevista de Conclusão:</label>
+            <input type="date" id="task-due-date" name="task-due-date" required/>
+            <div class="checkbox-container"><input type="checkbox" id="create-as-completed" name="create-as-completed"/><label for="create-as-completed">Registrar como concluída</label></div>
+            <div class="checkbox-container"><input type="checkbox" id="save-as-template" name="save-as-template"/><label for="save-as-template">Salvar como modelo</label></div>
+            <button type="submit">Criar Tarefa</button>
+          </form>
+        </div>
+
+        <div id="view-tasks-view" class="view">
+            <h3>Ver Tarefas</h3>
+            <div id="filter-bar">
+              <div class="search-bar-container">
+                <input type="text" id="search-term-input" placeholder="Buscar por palavra-chave... (ex: limpeza)">
+                <button id="search-tasks-btn" type="button">Buscar</button>
+              </div>
+              <select id="filter-status">
+                <option value="all">Todas</option> 
+                <option value="active">Ativas</option> 
+                <option value="in_progress">Em Andamento</option>
+                <option value="overdue">Atrasadas</option>
+                <option value="completed">Concluídas</option>
+                <option value="deleted">Excluídas</option>
+              </select>
+              <select id="filter-task-type"><option value="">Todos os Tipos</option></select>
+              <select id="filter-group"><option value="">Todos os Grupos</option></select>
+              <div id="admin-filters" class="admin-feature">
+                  <label for="filter-assignee">Responsável:</label>
+                  <select id="filter-assignee"><option value="">Todos</option></select>
+              </div>
+              
+              <div class="searchable-select-container">
+                <input type="text" id="filter-condo-search" class="search-input" placeholder="Filtrar por..." data-term-placeholder="filter_by">
+                <input type="hidden" id="filter-condominio-id">
+                <div id="filter-condo-options" class="options-container"></div>
+              </div>
+              <div class="date-range-filter">
+                  <div><label for="filter-date-start">De:</label><input type="date" id="filter-date-start"/></div>
+                  <div><label for="filter-date-end">Até:</label><input type="date" id="filter-date-end"/></div>
+              </div>
+              <button id="clear-filters" type="button">Limpar Filtros</button>
+              <div class="checkbox-container">
+                <input type="checkbox" id="pdf-include-desc" name="pdf-include-desc">
+                <label for="pdf-include-desc">Incluir descrição no relatório PDF</label>
+              </div>
+              <div class="checkbox-container">
+                <input type="checkbox" id="pdf-include-history" name="pdf-include-history">
+                <label for="pdf-include-history">Incluir histórico no relatório PDF</label>
+              </div>
+              <button id="export-pdf-btn" class="btn-export" type="button">Exportar PDF</button>
+            </div>
+            <div id="task-list"></div>
+        </div>
+      
+        <div id="dashboard-view" class="view">
+          <h3>Indicadores de Desempenho</h3>
+          <div id="dashboard-filter-container" class="admin-feature">
+          <label for="dashboard-user-filter">Visualizar dados de:</label>
+          <select id="dashboard-user-filter">
+            </select>
+        </div>
+
+          <div class="date-range-filter" style="margin-bottom: 1rem;">
+            <div>
+                <label for="dashboard-date-start">De:</label>
+                <input type="date" id="dashboard-date-start"/>
+            </div>
+            <div>
+                <label for="dashboard-date-end">Até:</label>
+                <input type="date" id="dashboard-date-end"/>
+            </div>
+        </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Em Andamento</span>
+                <span id="kpi-in-progress" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Atrasadas</span>
+                <span id="kpi-overdue" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+                <span id="kpi-completed-label" class="kpi-label">Concluídas (Período)</span>
+                <span id="kpi-completed" class="kpi-value">0</span>
+            </div>
+        </div>
+          <hr>
+          <div class="chart-container"><h4>Tarefas por Status</h4><canvas id="statusChart"></canvas></div>
+          <div class="chart-container"><h4>Tarefas Atrasadas por Responsável</h4><canvas id="assigneeChart"></canvas></div>
+          <div class="chart-container"><h4>Tarefas Ativas por <span data-term-singular="entidade_principal">Condomínio</span></h4><small class="chart-subtitle"><i>(Soma das tarefas em andamento e atrasadas)</i></small>
+          <canvas id="condoChart"></canvas><canvas id="condoChart"></canvas></div>
+        </div>
+
+        <div id="admin-menu-view" class="view">
+  <h2 class="main-title">GERENCIAMENTOS</h2>
+  <nav class="admin-menu">
+    <button class="admin-menu-btn" data-view="admin-users-view">
+      <span class="admin-menu-icon">👥</span>
+      <span class="admin-menu-text">Usuários</span>
+    </button>
+    <button class="admin-menu-btn" data-view="admin-cargos-view">
+      <span class="admin-menu-icon">🏷️</span>
+      <span class="admin-menu-text">Cargos</span>
+    </button>
+    <button class="admin-menu-btn" data-view="admin-groups-view">
+      <span class="admin-menu-icon">📁</span>
+      <span class="admin-menu-text">Grupos</span>
+    </button>
+    <button class="admin-menu-btn" data-view="admin-types-view">
+      <span class="admin-menu-icon">🎨</span>
+      <span class="admin-menu-text">Tipos de Tarefas</span>
+    </button>
+    <button class="admin-menu-btn" data-view="admin-condos-view">
+      <span class="admin-menu-icon">🏢</span>
+      <span class="admin-menu-text" data-term-plural="entidade_principal">Condomínios</span>
+    </button>
+  </nav>
+</div>
+
+<div id="admin-users-view" class="view">
+  <div class="view-header">
+    <h3>Gerenciamento de Usuários</h3>
+    <button class="btn-back" data-view="admin-menu-view">← Voltar</button>
+  </div>
+  <button id="add-user-btn" class="btn-add-user">+ Novo Usuário</button>
+  <blockquote class="info-note">
+    <p><strong>Nota:</strong> Novos usuários são criados como <strong>Inativos</strong> e receberão um e-mail de confirmação.</p>
+    <p style="margin-top: 5px;">A confirmação do e-mail pelo usuário <strong>não ativa a conta</strong>. A ativação deve ser feita <strong>manualmente pelo administrador</strong>, clicando no botão <strong>'Reativar'</strong>.</p>
+  </blockquote>
+  <div class="user-list-container">
+    <div id="user-list"></div>
+  </div>
+</div>
+
+<div id="admin-cargos-view" class="view">
+  <div class="view-header">
+    <h3>Gerenciamento de Cargos</h3>
+    <button class="btn-back" data-view="admin-menu-view">← Voltar</button>
+  </div>
+  <form id="cargo-form">
+    <input type="hidden" id="cargo-id">
+    <input type="text" id="cargo-nome" placeholder="Nome do Cargo" required>   
+
+    <div class="checkbox-container" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+        <input type="checkbox" id="cargo-tem-permissoes-admin" name="cargo-tem-permissoes-admin"/>
+        <label for="cargo-tem-permissoes-admin">Este cargo tem permissões de administrador?</label>
+    </div>
+
+    <div class="checkbox-container" style="margin-top: 0; margin-bottom: 0.5rem;">
+        <input type="checkbox" id="cargo-is-client-role" name="cargo-is-client-role"/>
+        <label for="cargo-is-client-role">Este é um Cargo de Cliente (ex: Síndico)?</label>
+    </div>
+    <button type="submit" id="cargo-submit-btn">Adicionar Cargo</button>
+  </form>
+  <div class="condo-list-container">
+    <div id="cargo-list"></div>
+  </div>
+</div>
+
+<div id="admin-groups-view" class="view">
+  <div class="view-header">
+    <h3>Gerenciamento de Grupos</h3>
+    <button class="btn-back" data-view="admin-menu-view">← Voltar</button>
+  </div>
+  <form id="group-form">
+    <input type="hidden" id="group-id">
+    <input type="text" id="group-name" placeholder="Nome do Grupo (Ex: Filial RN)" required>
+    <button type="submit" id="group-submit-btn">Adicionar Grupo</button>
+  </form>
+  <div class="condo-list-container">
+    <div id="group-list"></div>
+  </div>
+</div>
+
+<div id="admin-types-view" class="view">
+  <div class="view-header">
+    <h3>Gerenciamento de Tipos de Tarefa</h3>
+    <button class="btn-back" data-view="admin-menu-view">← Voltar</button>
+  </div>
+  <form id="task-type-form">
+    <input type="hidden" id="task-type-id">
+    <div class="form-row">
+      <input type="text" id="task-type-nome" name="task-type-nome" placeholder="Nome do Tipo de Tarefa" required style="flex-grow: 1;">
+      <input type="color" id="task-type-cor" name="task-type-cor" title="Selecione uma cor" required style="flex-basis: 50px; padding: 5px;">
+    </div>
+    <button type="submit" id="task-type-submit-btn">Adicionar Tipo</button>
+  </form>
+  <div class="condo-list-container" id="task-type-list"></div>
+</div>
+
+<div id="admin-condos-view" class="view">
+  <div class="view-header">
+    <h3>Gerenciamento de <span data-term-plural="entidade_principal">Condomínios</span></h3>
+    <button class="btn-back" data-view="admin-menu-view">← Voltar</button>
+  </div>
+  <div class="header-actions condominio-feature" style="margin-bottom: 1rem;"> 
+            <button type="button" id="download-template-btn" class="btn-secondary">Baixar Modelo</button>
+            <input type="file" id="condo-csv-input" accept=".csv" style="display: none;">
+            <button type="button" id="import-condo-btn" class="btn-import">Importar Planilha</button>
+            </div> 
+
+        <button type="button" id="add-condo-btn" class="btn-add" style="margin-bottom: 1.5rem;"> 
+            + Novo <span data-term-singular="entidade_principal">Condomínio</span>
+        </button>
+
+        <div class="condo-list-container" id="condo-list"></div>
+
+      </main>
+
+      <nav class="utility-nav">
+        <button id="nav-super-admin" class="utility-btn super-admin-feature">Super Admin</button>
+        <button id="nav-admin" class="utility-btn admin-feature">Admin</button>
+        <button id="change-password-btn" class="utility-btn">Alterar Senha</button>
+        <button id="logout-btn" class="utility-btn">Sair</button>
+      </nav>
+      
+    </div> </div> <footer style="text-align: center; padding: 2rem 1rem; font-size: 0.8rem; color: #6b7280;">
+    <p>&copy; 2025 TasKCom by AS.dev (iadev.app) Todos os direitos reservados.</p>
+    <p>
+        <a href="#" id="open-instructions-link" style="color: #4f46e5;">Instruções de Uso</a> | 
+        <a href="mailto:ajosenildosilva@gmail.com?subject=Ajuda com o TasKCom" style="color: #4f46e5;">Ajuda?</a>
+    </p>
+  </footer>
+
+  <div id="create-condo-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="create-condo-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Novo <span data-term-singular="entidade_principal">Condomínio</span></h3>
+    <form id="create-condo-form">
+      <label for="create-condo-nome">Nome:</label>
+      <input type="text" id="create-condo-nome" required>
+      
+      <label for="create-condo-nome-fantasia">Nome Fantasia:</label>
+      <input type="text" id="create-condo-nome-fantasia"> <label for="create-condo-cnpj">CNPJ:</label>
+      <input type="text" id="create-condo-cnpj">
+      
+      <label for="create-condo-group">Grupo:</label>
+      <select id="create-condo-group"></select>
+      
+      <div class="modal-actions">
+        <button type="button" id="create-condo-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Criar <span data-term-singular="entidade_principal">Condomínio</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+  
+  <div id="edit-task-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="edit-task-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Editar Tarefa</h3>
+    <form id="edit-task-form">
+        <input type="hidden" id="edit-task-id">
+        
+        <label for="edit-task-title">Título:</label>
+        <input type="text" id="edit-task-title" name="edit-task-title" required>
+        
+        <label for="edit-task-assignee">Designar para:</label>
+        <select id="edit-task-assignee" name="edit-task-assignee" required></select>
+        
+        <label for="edit-task-type">Tipo:</label>
+        <select id="edit-task-type" name="edit-task-type" required></select>
+        
+        <label for="edit-task-condo-search"><span data-term-singular="entidade_principal">Condomínio</span>:</label>
+      <div class="searchable-select-container">
+          <input type="text" id="edit-task-condo-search" class="search-input" placeholder="Digite para buscar..." autocomplete="off">
+          
+          <input type="hidden" id="edit-task-condominio" name="edit-task-condominio">
+          
+          <div id="edit-task-condo-options" class="options-container"></div>
+      </div>
+        
+        <label for="edit-task-desc">Descrição:</label>
+        <textarea id="edit-task-desc" name="edit-task-desc"></textarea>
+        
+        <fieldset class="task-history">
+            <legend>Histórico da Tarefa</legend>
+            <div id="task-history-list"></div>
+        </fieldset>
+        
+        <label for="edit-task-due-date">Data Prevista de Conclusão:</label>
+        <input type="date" id="edit-task-due-date" name="edit-task-due-date" required>
+        
+        <div class="modal-actions">
+            <button type="button" id="edit-task-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+            <button type="submit" class="task-action-btn btn-save">Salvar Alterações</button>
+        </div>
+    </form>
+  </div>
+</div>
+
+  <div id="create-user-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="create-user-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Criar Novo Usuário</h3>
+    <form id="create-user-form">
+      <label for="create-user-name">Nome Completo:</label>
+      <input type="text" id="create-user-name" required>
+      
+      <label for="create-user-email">Email:</label>
+      <input type="email" id="create-user-email" required>
+      
+      <label for="create-user-password">Senha Provisória:</label>
+      <input type="password" id="create-user-password" required>
+      
+      <label for="create-user-role">Cargo:</label>
+      <select id="create-user-role" required></select>
+
+      <div id="create-condominio-associado-container" style="display: none;">
+        <label for="create-user-condominio">Associar ao Condomínio:</label>
+        <div id="create-user-condominios-list" class="checkbox-list" style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
+          </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" id="create-user-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Criar Usuário</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <div id="edit-user-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="edit-user-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Editar Usuário</h3>
+    <form id="edit-user-form">
+      <input type="hidden" id="edit-user-id">
+      
+      <label for="edit-user-email-display">Email (não pode ser alterado):</label>
+      <input type="email" id="edit-user-email-display" disabled style="background-color: #e9ecef;">
+      
+      <label for="edit-user-name">Nome Completo:</label>
+      <input type="text" id="edit-user-name" required>
+      
+      <label for="edit-user-role">Cargo:</label>
+      <select id="edit-user-role" required></select>
+
+      <div id="edit-condominio-associado-container" style="display: none;">
+        <label for="edit-user-condominio">Associado ao Condomínio:</label>
+        <div id="edit-user-condominios-list" class="checkbox-list" style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
+          </div>
+      </div>
+
+      <fieldset class="associations-fieldset">
+        <legend>Associação de Grupos</legend>
+        <div id="edit-user-groups-list" class="checkbox-list">
+          </div>
+      </fieldset>
+      
+      <div class="modal-actions">
+        <button type="button" id="edit-user-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <div id="edit-condo-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="edit-condo-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Editar <span data-term-singular="entidade_principal">Condomínio</span></h3>
+    <form id="edit-condo-form">
+      <input type="hidden" id="edit-condo-id">
+      
+      <label for="edit-condo-nome">Nome:</label>
+      <input type="text" id="edit-condo-nome" required>
+      
+      <label for="edit-condo-nome-fantasia">Nome Fantasia:</label>
+      <input type="text" id="edit-condo-nome-fantasia">
+      
+      <label for="edit-condo-cnpj">CNPJ:</label>
+      <input type="text" id="edit-condo-cnpj">
+      
+      <label for="edit-condo-group">Grupo:</label>
+      <select id="edit-condo-group"></select>
+      
+      <div class="modal-actions">
+        <button type="button" id="edit-condo-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <div id="change-password-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="change-password-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Alterar Senha</h3>
+    <form id="change-password-form">
+
+      <label for="change-new-password">Nova Senha:</label>
+      <div class="password-container">
+        <input type="password" id="change-new-password" placeholder="Mínimo 6 caracteres" required>
+        <span id="toggle-new-password" class="toggle-password-icon">🙈</span>
+      </div>
+      
+      <label for="change-confirm-password">Confirme a Nova Senha:</label>
+      <div class="password-container">
+        <input type="password" id="change-confirm-password" placeholder="Repita a nova senha" required>
+        <span id="toggle-confirm-password" class="toggle-password-icon">🙈</span>
+      </div>
+      
+      <div class="modal-actions">
+        <button type="button" id="change-password-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Salvar Nova Senha</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <div id="instructions-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="instructions-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Instruções de Uso - TasKCom</h3>
+    
+    <div class="instructions-content" style="font-size: 0.9rem; line-height: 1.6;">
+        
+        <h4>Visão Geral da Navegação</h4>
+        <p>A interface principal é dividida em três botões de ação e um menu de utilidades:</p>
+        <ul>
+            <li><strong>Criar:</strong> Abre o formulário para adicionar uma nova tarefa.</li>
+            <li><strong>Visualizar:</strong> Mostra a lista principal de tarefas e os filtros.</li>
+            <li><strong>Dashboard:</strong> Exibe os gráficos e indicadores de desempenho.</li>
+            <li><strong>Menu Inferior:</strong> Contém os links para <strong>Admin</strong> (se você tiver permissão), <strong>Alterar Senha</strong> e <strong>Sair</strong>.</li>
+        </ul>
+
+        <hr style="margin: 1.5rem 0;">
+
+        <h4>Para Administradores</h4>
+        <p>Como Administrador, você configura e gerencia toda a estrutura do sistema.</p>
+        <ul>
+            <li><strong>Área de Gerenciamento:</strong> Ao clicar em <strong>"Admin"</strong> no menu inferior, você acessa o menu de Gerenciamentos. A partir dele, você pode acessar telas dedicadas para gerenciar:</li>
+            <ul>
+                <li><strong>Usuários:</strong> Crie, edite, ative/desative e associe usuários a grupos.</li>
+                <li><strong>Cargos:</strong> Crie os diferentes cargos da sua equipe (ex: "Eletricista", "Supervisor").</li>
+                <li><strong>Grupos:</strong> Organize seus <span data-term-plural="entidade_principal"><span data-term-plural="entidade_principal">Condomínios</span></span> em grupos (ex: "Filial Natal").</li>
+                <li><strong>Tipos de Tarefa:</strong> Cadastre as categorias de tarefas (ex: "Manutenção Preventiva") e suas cores.</li>
+                <li><strong><span data-term-plural="entidade_principal">Condomínios</span>:</strong> Cadastre seus clientes e associe-os a grupos. É possível importar <span data-term-plural="entidade_principal">condomínios</span> em massa via planilha (CSV).</li>
+            </ul>
+            <li><strong>Dashboard Completo:</strong> No Dashboard, você pode filtrar para ver os indicadores de um usuário específico ou de "Todos os Usuários".</li>
+        </ul>
+
+        <hr style="margin: 1.5rem 0;">
+
+        <h4>Para Membros da Equipe (Não-Admin)</h4>
+        <p>Sua principal função é criar e dar andamento às tarefas do dia a dia.</p>
+        <ul>
+            <li><strong>Criar Tarefas:</strong> Use o botão <strong>"Criar"</strong> para registrar novas atividades. O campo "Designar para" já vem com seu nome, mas você pode delegar a tarefa para outro colega.</li>
+            <li><strong>Visualizar Suas Tarefas:</strong> Clique em <strong>"Visualizar"</strong> para ver a lista de tarefas. Use a barra de filtros para encontrar o que precisa por status (Ativas, Concluídas), tipo ou período.</li>
+            <li><strong>Ações da Tarefa:</strong> Em cada tarefa, os botões permitem <strong>"Concluir"</strong> (o que a move para a lista de "Concluídas"), <strong>"Editar"</strong> seus detalhes ou <strong>"Excluir"</strong>.</li>
+            <li><strong>Seu Desempenho no Dashboard:</strong> A tela <strong>"Dashboard"</strong> mostra um resumo do seu desempenho, permitindo filtrar por um período de datas específico.</li>
+        </ul>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="instructions-modal-ok-btn" class="task-action-btn btn-save">Entendido</button>
+    </div>
+  </div>
+</div>
+  <div id="notifications-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="notifications-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Notificações</h3>
+    
+    <div id="notifications-list" class="notifications-list-container">
+      <p style="text-align: center; color: #6b7280;">Nenhuma notificação recente.</p>
+    </div>
+    
+    <div class="modal-actions">
+      <button type="button" id="notifications-modal-ok-btn" class="task-action-btn btn-secondary">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="edit-empresa-modal" class="modal-container">
+  <div class="modal-content">
+    <button id="edit-empresa-modal-close-btn" class="modal-close-btn">&times;</button>
+    <h3>Editar Empresa</h3>
+    <form id="edit-empresa-form">
+      <input type="hidden" id="edit-empresa-id">
+      
+      <label for="edit-empresa-nome">Nome da Empresa:</label>
+      <input type="text" id="edit-empresa-nome" required>
+      
+      <label for="edit-empresa-cnpj">CNPJ/CPF:</label>
+      <input type="text" id="edit-empresa-cnpj" required>
+      
+      <label for="edit-empresa-status">Status da Assinatura:</label>
+      <select id="edit-empresa-status" required>
+        <option value="ativa">Ativa</option>
+        <option value="em_trial">Em Trial</option>
+        <option value="cancelada">Cancelada</option>
+        <option value="inadimplente">Inadimplente</option>
+        <option value="interno">Interno</option>
+      </select>
+      
+      <label for="edit-empresa-plano">Plano:</label>
+      <select id="edit-empresa-plano" required>
+        <option value="">Carregando planos...</option>
+      </select>
+      <label for="edit-empresa-logo-url">URL da Logo:</label>
+      <input type="text" id="edit-empresa-logo-url" placeholder="https://site.com/logo.png">
+      <div class="modal-actions">
+        <button type="button" id="edit-empresa-modal-cancel-btn" class="task-action-btn btn-cancel">Cancelar</button>
+        <button type="submit" class="task-action-btn btn-save">Salvar Alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <script type="module" src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script type="module" src="js/app.v4.js"></script>
+  <audio id="notification-sound" src="assets/notification.mp3" preload="auto"></audio>
+
+  <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js').then(function(registration) {
+            console.log('ServiceWorker registrado com sucesso: ', registration.scope);
+          }, function(err) {
+            console.log('Falha ao registrar ServiceWorker: ', err);
+          });
+        });
+      }
+    </script>
+
+    
+
+</body>
+</html>
